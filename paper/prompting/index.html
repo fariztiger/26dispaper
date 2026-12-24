@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Burden of Being Understood: Who Should Bridge the Prompting Gap?</title>
+<meta name="description" content="A perspective paper on prompting, interface design and a possible new literacy divide." />
+<meta name="author" content="Faiz bin Suhaimi" />
+<style>
+@page { size: letter; margin: 1in; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: economy; print-color-adjust: economy; }
+body {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 11.5pt;
+  line-height: 1.45;
+  color: #000;
+  background: #fff;
+  max-width: 6.5in;
+  margin: 0 auto;
+  padding: 0.6in 0.3in 1in;
+}
+p { margin: 0 0 0.75em; text-align: left; orphans: 3; widows: 3; }
+h1 { font-size: 23pt; line-height: 1.15; margin: 0.3em 0 0.15em; font-weight: bold; }
+.subtitle { font-size: 13pt; font-style: italic; margin: 0 0 0.8em; }
+.badge {
+  display: inline-block; border: 1.5px solid #000; padding: 2px 8px;
+  font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; letter-spacing: 0.08em;
+  text-transform: uppercase; font-weight: bold;
+}
+.author { margin: 0.6em 0 1.2em; font-size: 11pt; line-height: 1.4; }
+.author strong { font-size: 12pt; }
+a { color: #000; text-decoration: underline; text-decoration-thickness: 0.5px; overflow-wrap: anywhere; }
+h2 { font-size: 14pt; margin: 1.5em 0 0.5em; padding-bottom: 2px; border-bottom: 1px solid #000; break-after: avoid; }
+h3 { font-size: 12pt; margin: 1.3em 0 0.4em; break-after: avoid; }
+h4 { font-size: 11.5pt; margin: 1em 0 0.2em; font-style: italic; break-after: avoid; }
+.abstract { border-top: 2px solid #000; border-bottom: 1px solid #000; padding: 0.6em 0 0.3em; margin: 1em 0 1.2em; }
+.abstract h2 { border: 0; margin: 0 0 0.3em; padding: 0; font-size: 12pt; text-transform: uppercase; letter-spacing: 0.05em; }
+.abstract p { font-size: 11pt; }
+.kw { font-size: 10.5pt; }
+.tag { font-variant: small-caps; font-weight: bold; letter-spacing: 0.03em; }
+figure { margin: 1.1em 0 1.2em; break-inside: avoid; page-break-inside: avoid; }
+figure svg { display: block; width: 100%; height: auto; border: 1px solid #000; }
+figcaption { font-size: 10pt; line-height: 1.35; margin-top: 0.45em; }
+figcaption b { font-weight: bold; }
+svg text { font-family: Arial, Helvetica, sans-serif; fill: #000; }
+ul { margin: 0 0 0.8em; padding-left: 1.3em; }
+li { margin-bottom: 0.35em; }
+.refs { font-size: 10.5pt; line-height: 1.35; }
+.refs p { padding-left: 0.5in; text-indent: -0.5in; margin-bottom: 0.55em; overflow-wrap: anywhere; }
+.notes { font-size: 10.5pt; }
+.notes li { margin-bottom: 0.3em; }
+.endmatter { margin-top: 1.6em; }
+@media print {
+  body { padding: 0; max-width: none; }
+  h2 { break-after: avoid; }
+  .refs p, li { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="badge">Perspective paper &middot; Not an empirical study</span>
+  <h1>The Burden of Being Understood: Who Should Bridge the Prompting Gap?</h1>
+  <p class="subtitle">A perspective on prompting, interface design and a possible new literacy divide</p>
+  <div class="author">
+    <strong>Faiz bin Suhaimi</strong><br />
+    Independent researcher (no institutional affiliation)<br />
+    ORCID: <a href="https://orcid.org/0009-0007-9023-5370">https://orcid.org/0009-0007-9023-5370</a><br />
+    Interests: human&ndash;computer interaction, AI-assisted software engineering, medicine, psychology, emerging technology
+  </div>
+</header>
+
+<section class="abstract" aria-labelledby="abs">
+  <h2 id="abs">Abstract</h2>
+  <p>Using a chatbot well often seems to demand a new skill: wording requests, known as &ldquo;prompting,&rdquo; so that an AI system responds usefully. This perspective paper asks who should carry the work of bridging the gap between people and these systems, and whether unequal prompting skill could create a new literacy divide. I make three arguments. First, user studies suggest the core difficulty is less about wording than about forming, expressing and checking an intention, and phrasing tricks are unstable across models. Second, responsibility should be divided by layer: systems should carry most of the burden of expression and help people discover what they want, while people necessarily keep responsibility for judgement. Third, a divide is plausible, but it is more likely to form around access, permission, training and verification than around phrasing itself. Direct evidence for a &ldquo;prompting divide&rdquo; is thin. Adaptation by AI is also not neutral, because systems may respond better to some ways of speaking than others. I close with recommendations for designers, educators, policymakers, employers and individuals, emphasising system-level change over individual self-improvement. The paper is an interpretive argument, not a systematic review.</p>
+  <p class="kw"><strong>Keywords:</strong> prompting; prompt engineering; human&ndash;AI interaction; digital divide; AI literacy; interface design</p>
+</section>
+
+<section>
+  <h2>1. Introduction</h2>
+  <p>I have often watched two people ask a chatbot for roughly the same thing and get very different answers. One types a short sentence and gives up. The other rewrites the request twice, adds an example, and gets what she needs. In my own work with AI-assisted software engineering, the difference rarely looks like intelligence. It looks like practice. That is an anecdote, not evidence. But it raises a question worth testing.</p>
+  <p>A <em>large language model</em> (LLM) is a program trained on vast amounts of text to generate language; chatbots such as ChatGPT are built on LLMs. A <em>prompt</em> is the text a person types to one, and <em>prompt engineering</em> is the craft of wording prompts to get better results. Because we now address computers in ordinary sentences, it is tempting to call prompting a new &ldquo;spoken language&rdquo; that people must learn. The usability researcher Jakob Nielsen (2023) calls the shift &ldquo;intent-based outcome specification&rdquo;: users state the result they want, not the steps. He also suspects, as a personal estimate rather than a measurement, that many people cannot write well enough to get good results.</p>
+  <p>Two studies anchor my argument. Zamfirescu-Pereira et al. (2023) watched ten non-experts try to design chatbot instructions. Subramonyam et al. (2024) proposed a framework for why this is hard. From them I ask three questions. What is the gap, really? Who should close it? And could unequal skill become a new <em>literacy divide</em>, meaning a gap in who benefits from a technology and not only in who can reach it (Hargittai, 2002)? Where the difference matters, I label claims as evidence, interpretation or speculation.</p>
+</section>
+
+<section>
+  <h2>2. Analysis</h2>
+
+  <h3>2.1 The hard part is knowing what you want, not choosing the words</h3>
+  <p><span class="tag">Evidence.</span> Zamfirescu-Pereira et al. (2023) gave ten people without prompt-design experience a tool for building a chatbot using only written instructions. Participants experimented opportunistically, not systematically. They drew broad conclusions from single successes or failures. Many expected the AI to behave like a human listener, and some avoided effective strategies even after an interviewer demonstrated them. The sample is small and qualitative, so this shows <em>how</em> difficulty arises, not how common it is. Subramonyam et al. (2024) describe a &ldquo;gulf of envisioning&rdquo; with three gaps (Figure 1): knowing what the tool can do, putting a goal into words, and anticipating what will come back.</p>
+
+  <figure>
+    <svg viewBox="0 0 670 252" role="img" aria-labelledby="t1 d1" xmlns="http://www.w3.org/2000/svg">
+      <title id="t1">Three gaps between a goal and a useful AI answer</title>
+      <desc id="d1">A left-to-right chain of four boxes: Goal, Intention, Prompt, Output. Arrows between them are labelled as three gaps: capability gap between goal and intention, instruction gap between intention and prompt, and intentionality gap between prompt and output. Only the instruction gap, drawn with a heavy border, concerns wording.</desc>
+      <defs>
+        <marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+      </defs>
+      <g stroke="#000" stroke-width="1.5" fill="#fff">
+        <rect x="10" y="20" width="110" height="78" rx="6"/>
+        <rect x="190" y="20" width="110" height="78" rx="6"/>
+        <rect x="370" y="20" width="110" height="78" rx="6"/>
+        <rect x="550" y="20" width="110" height="78" rx="6"/>
+      </g>
+      <g text-anchor="middle" font-size="11.5">
+        <text x="65" y="42" font-size="13" font-weight="bold">Goal</text>
+        <text x="65" y="61">what I want,</text><text x="65" y="77">often fuzzy</text>
+        <text x="245" y="42" font-size="13" font-weight="bold">Intention</text>
+        <text x="245" y="61">what I decide</text><text x="245" y="77">to ask for</text>
+        <text x="425" y="42" font-size="13" font-weight="bold">Prompt</text>
+        <text x="425" y="61">the words I</text><text x="425" y="77">actually type</text>
+        <text x="605" y="42" font-size="13" font-weight="bold">Output</text>
+        <text x="605" y="61">what the AI</text><text x="605" y="77">sends back</text>
+      </g>
+      <g stroke="#000" stroke-width="1.8" marker-end="url(#ah1)">
+        <line x1="123" y1="59" x2="186" y2="59"/>
+        <line x1="303" y1="59" x2="366" y2="59"/>
+        <line x1="483" y1="59" x2="546" y2="59"/>
+      </g>
+      <g stroke="#000" stroke-width="1" stroke-dasharray="3 3">
+        <line x1="155" y1="66" x2="155" y2="135"/>
+        <line x1="335" y1="66" x2="335" y2="135"/>
+        <line x1="515" y1="66" x2="515" y2="135"/>
+      </g>
+      <g fill="#fff" stroke="#000">
+        <rect x="70" y="135" width="170" height="70" rx="5" stroke-width="1.2" stroke-dasharray="5 3"/>
+        <rect x="250" y="135" width="170" height="70" rx="5" stroke-width="3.5"/>
+        <rect x="430" y="135" width="170" height="70" rx="5" stroke-width="1.2" stroke-dasharray="5 3"/>
+      </g>
+      <g text-anchor="middle" font-size="11.5">
+        <text x="155" y="156" font-size="12.5" font-weight="bold">Gap 1 · Capability</text>
+        <text x="155" y="175">Do I know what this tool</text><text x="155" y="191">can and cannot do?</text>
+        <text x="335" y="156" font-size="12.5" font-weight="bold">Gap 2 · Instruction</text>
+        <text x="335" y="175">Can I put my goal into</text><text x="335" y="191">words the system follows?</text>
+        <text x="515" y="156" font-size="12.5" font-weight="bold">Gap 3 · Intentionality</text>
+        <text x="515" y="175">Can I predict what comes</text><text x="515" y="191">back, and judge it?</text>
+      </g>
+      <text x="335" y="232" text-anchor="middle" font-size="12" font-style="italic">Only Gap 2 is about wording. Gaps 1 and 3 are about what is possible and what to expect.</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> Three gaps between a goal and a useful answer. This is the author&rsquo;s simplified rendering of the framework in Subramonyam et al. (2024). The heavy border marks the only gap that concerns phrasing.</figcaption>
+  </figure>
+
+  <p><span class="tag">Interpretation.</span> This challenges the first common explanation: that people fail because they lack magic phrases. The phrase-hunting view has a weak foundation. Sclar et al. (2024) found that meaning-preserving changes to prompt format could swing accuracy by up to 76 points in one open-source model, and the sensitivity persisted with larger models and instruction tuning. Meincke et al. (2025) found that politeness sometimes helped and sometimes hurt. A &ldquo;language&rdquo; whose grammar shifts with the model and the question is a poor metaphor for a stable skill. Both studies used particular models, some now dated, so newer systems may be less brittle. I do not know.</p>
+  <p>Wording still matters where a domain has jargon. Oppenlaender et al. (2025) studied text-to-image prompts with 227 crowdsourced participants. People could judge prompt quality and write descriptive prompts, but lacked style-specific vocabulary. I read that as a domain-knowledge gap more than a linguistic one.</p>
+
+  <h3>2.2 Adapting is a shared job, and the split should follow the layer</h3>
+  <p><span class="tag">Evidence.</span> Much of the expression burden has already moved to the machine. Ouyang et al. (2022) fine-tuned models using human feedback so they follow instructions better. Human raters preferred outputs from a tuned model with about one hundredth the parameters (a rough measure of size) over those of a much larger untuned one. The remaining gap is intent. Li et al. (2023) tested models that interview users about what they want. In preregistered experiments across three domains, the elicited answers were often more informative than user-written prompts, and users reported less effort. Three narrow tasks are not the whole world.</p>
+
+  <figure>
+    <svg viewBox="0 0 670 305" role="img" aria-labelledby="t2 d2" xmlns="http://www.w3.org/2000/svg">
+      <title id="t2">Who should carry the burden at each layer of the human&ndash;AI gap</title>
+      <desc id="d2">Three horizontal scales running from "System carries more" on the left to "Person carries more" on the right. Layer A, expression, has its marker near the system end. Layer B, intent discovery, has its marker in the middle. Layer C, judgement, has its marker near the person end. Each layer has a short example beneath it. Positions are the author's interpretation.</desc>
+      <text x="30" y="20" font-size="12.5" font-weight="bold">&#8592; System carries more</text>
+      <text x="640" y="20" font-size="12.5" font-weight="bold" text-anchor="end">Person carries more &#8594;</text>
+
+      <text x="30" y="55" font-size="13" font-weight="bold">Layer A · Expression: phrasing, format, tone</text>
+      <g stroke="#000" stroke-width="2"><line x1="30" y1="75" x2="640" y2="75"/><line x1="30" y1="68" x2="30" y2="82"/><line x1="640" y1="68" x2="640" y2="82"/></g>
+      <circle cx="130" cy="75" r="9" fill="#000"/>
+      <text x="30" y="102" font-size="11.5">Example: models tuned on human feedback to follow plain instructions (Ouyang et al., 2022).</text>
+
+      <text x="30" y="145" font-size="13" font-weight="bold">Layer B · Intent discovery: what do I actually want?</text>
+      <g stroke="#000" stroke-width="2"><line x1="30" y1="165" x2="640" y2="165"/><line x1="30" y1="158" x2="30" y2="172"/><line x1="640" y1="158" x2="640" y2="172"/></g>
+      <circle cx="335" cy="165" r="9" fill="#000"/>
+      <text x="30" y="192" font-size="11.5">Example: the system interviews the user with questions; the person decides (Li et al., 2023).</text>
+
+      <text x="30" y="235" font-size="13" font-weight="bold">Layer C · Judgement: is this right, safe, good enough?</text>
+      <g stroke="#000" stroke-width="2"><line x1="30" y1="255" x2="640" y2="255"/><line x1="30" y1="248" x2="30" y2="262"/><line x1="640" y1="248" x2="640" y2="262"/></g>
+      <circle cx="545" cy="255" r="9" fill="#000"/>
+      <text x="30" y="282" font-size="11.5">Example: the system can flag uncertainty and show assumptions; the person owns the stakes and the decision.</text>
+      <text x="640" y="299" font-size="10.5" font-style="italic" text-anchor="end">Marker positions are the author&rsquo;s interpretation, not measurements.</text>
+    </svg>
+    <figcaption><b>Figure 2.</b> A proposed division of responsibility by layer. The &ldquo;AI should adapt&rdquo; ideal fits layer A well, layer B partly, and layer C poorly.</figcaption>
+  </figure>
+
+  <p><span class="tag">Interpretation.</span> Systems should carry most of the burden of expression and share the burden of discovering intent by asking questions. People keep the judgement, because only they know the stakes and the context. &ldquo;The AI should adapt&rdquo; is right for the first layer, incomplete for the second, and wrong for the third.</p>
+  <p><span class="tag">Evidence, with a caution.</span> Adaptation is not neutral. A system that adapts to how you write also reacts to how you sound. Hofmann et al. (2024) found that language models held covert negative stereotypes about speakers of African American English, and in hypothetical decisions were more likely to suggest less prestigious jobs and convictions for them. Alignment training reduced overt bias on the surface without removing the covert kind. <span class="tag">Speculation:</span> deeper personalisation would also draw on more personal data. So &ldquo;who should adapt&rdquo; must also ask &ldquo;to whom, and with what safeguards.&rdquo;</p>
+  <p><span class="tag">Alternative view.</span> Nielsen (2023) likens prompt engineers to the query specialists made redundant once Google made search easy, and expects the role to fade. I agree for phrasing. I doubt it for clarity of intent, which no interface can supply on a person&rsquo;s behalf.</p>
+
+  <h3>2.3 A divide is plausible, but it is more likely to form around access and verification</h3>
+  <p><span class="tag">Evidence.</span> Earlier digital divides moved from access to skill. Hargittai (2002) found large differences in how well internet users found content, linked to age and experience. A similar pattern may be forming. In a Danish survey of 18,000 workers in 11 exposed occupations, Humlum and Vestergaard (2025) found that 41% had used ChatGPT for work, women were 16 percentage points less likely to have done so, 42% said they needed training, and 36% reported employer restrictions. These are self-reports from one country, and they measure adoption, not skill. They cannot show that prompting ability causes the gaps.</p>
+  <p>A second common explanation says AI is a great equaliser. Two field studies point that way. Brynjolfsson et al. (2025) followed 5,172 customer-support agents and found a 15% average productivity gain, about 30% for less experienced workers. Dell&rsquo;Acqua et al. (2023) found that consultants below average performance improved 43%, against 17% for those above. But neither is a clean test of prompting skill. The support tool offered recommendations to agents and, as I read the paper, they were not composing prompts from scratch. Novices gained where designers had done the prompting for them. That supports system-side adaptation. It does not show that prompting is easy.</p>
+
+  <figure>
+    <svg viewBox="0 0 670 322" role="img" aria-labelledby="t3 d3" xmlns="http://www.w3.org/2000/svg">
+      <title id="t3">Four layers where an AI literacy divide could form</title>
+      <desc id="d3">A table-like diagram with four rows. Layer 1 Access and layer 2 Permission and training have moderate evidence from surveys in one country. Layer 3 Articulation, drawn with a heavy border because prompt wording belongs mainly here, has thin evidence from small studies. Layer 4 Verification has mixed evidence from experiments that do not compare social groups.</desc>
+      <text x="10" y="17" font-size="12" font-weight="bold">Layer</text>
+      <text x="232" y="17" font-size="12" font-weight="bold">Who is left behind if this fails?</text>
+      <text x="530" y="17" font-size="12" font-weight="bold">Strength of evidence</text>
+
+      <g fill="#fff" stroke="#000">
+        <rect x="10" y="26" width="205" height="56" rx="4" stroke-width="1.5"/>
+        <rect x="225" y="26" width="290" height="56" rx="4" stroke-width="1.5"/>
+        <rect x="525" y="26" width="135" height="56" rx="4" stroke-width="1.5"/>
+
+        <rect x="10" y="90" width="205" height="56" rx="4" stroke-width="1.5"/>
+        <rect x="225" y="90" width="290" height="56" rx="4" stroke-width="1.5"/>
+        <rect x="525" y="90" width="135" height="56" rx="4" stroke-width="1.5"/>
+
+        <rect x="10" y="154" width="205" height="56" rx="4" stroke-width="4"/>
+        <rect x="225" y="154" width="290" height="56" rx="4" stroke-width="1.5"/>
+        <rect x="525" y="154" width="135" height="56" rx="4" stroke-width="1.5" stroke-dasharray="5 3"/>
+
+        <rect x="10" y="218" width="205" height="56" rx="4" stroke-width="1.5"/>
+        <rect x="225" y="218" width="290" height="56" rx="4" stroke-width="1.5"/>
+        <rect x="525" y="218" width="135" height="56" rx="4" stroke-width="1.5" stroke-dasharray="2 3"/>
+      </g>
+
+      <g font-size="13" font-weight="bold">
+        <text x="22" y="59">1 · Access</text>
+        <text x="22" y="123">2 · Permission and training</text>
+        <text x="22" y="187">3 · Articulation</text>
+        <text x="22" y="251">4 · Verification</text>
+      </g>
+      <g font-size="12">
+        <text x="237" y="50">Who can reach a capable tool,</text><text x="237" y="67">reliably and affordably?</text>
+        <text x="237" y="114">Who is allowed to use it, and</text><text x="237" y="131">who is taught how?</text>
+        <text x="237" y="178">Who can turn a fuzzy goal into</text><text x="237" y="195">a clear request?</text>
+        <text x="237" y="242">Who can tell when a fluent answer</text><text x="237" y="259">is wrong or unhelpful?</text>
+      </g>
+      <g font-size="12">
+        <text x="535" y="50" font-weight="bold">Moderate</text><text x="535" y="67" font-size="10.5">surveys, one country</text>
+        <text x="535" y="114" font-weight="bold">Moderate</text><text x="535" y="131" font-size="10.5">surveys, one country</text>
+        <text x="535" y="178" font-weight="bold">Thin</text><text x="535" y="195" font-size="10.5">small, short studies</text>
+        <text x="535" y="242" font-weight="bold">Mixed</text><text x="535" y="259" font-size="10.5">experiments, no group data</text>
+      </g>
+      <text x="335" y="302" text-anchor="middle" font-size="12" font-style="italic">Prompt wording belongs mainly to layer 3: one of four places a divide could form.</text>
+    </svg>
+    <figcaption><b>Figure 3.</b> Four layers at which a literacy divide could open, with a rough rating of the evidence I found for each. Ratings are the author&rsquo;s judgement. A failure at any layer can block the benefits of the others.</figcaption>
+  </figure>
+
+  <p><span class="tag">Evidence.</span> The same studies carry a warning about the fourth layer. On a task outside the AI&rsquo;s capability, Dell&rsquo;Acqua et al. (2023) found AI-assisted consultants were 19 percentage points less likely to be correct. In a randomised trial with nearly 1,000 high-school students, Bastani et al. (2025) found that open access to GPT-4 raised practice scores but left students 17% worse on a later exam taken without it. A version with designer-written safeguards largely avoided that harm.</p>
+  <p><span class="tag">Speculation.</span> Knowing when to doubt an answer, and when to struggle first, may be the hardest skill to see and the most unequally held. I found no study that measures a prompting or verification divide across income or education groups. Nielsen&rsquo;s guess about half the population in rich countries is likewise unmeasured. <span class="tag">Alternative view:</span> some expect any divide to fade as interfaces improve, as it may have with search. Hargittai&rsquo;s (2002) findings from the early search era caution that easy tools can still yield unequal skill.</p>
+</section>
+
+<section>
+  <h2>3. Strategic Recommendations</h2>
+  <p>These follow from my interpretation above. They are proposals, not tested interventions.</p>
+
+  <h3>Designers and developers</h3>
+  <ul>
+    <li>Build systems that ask. When a request is vague, pose a short clarifying question or show the assumptions made (Li et al., 2023).</li>
+    <li>Test with ordinary users and varied dialects, and publish how results change under rewording and dialect (Hofmann et al., 2024; Sclar et al., 2024).</li>
+    <li>Where learning or safety matters, ship guardrails by default, written by designers and not left to users (Bastani et al., 2025).</li>
+  </ul>
+
+  <h3>Educators</h3>
+  <ul>
+    <li>Teach intent and verification, not recipes: stating the goal, audience and constraints; checking claims elsewhere; noticing when a task is beyond the tool.</li>
+    <li>Teach an accurate mental model: the system is neither a person nor a database (Zamfirescu-Pereira et al., 2023).</li>
+    <li>Let learners attempt problems before consulting AI, given the harm seen without guardrails (Bastani et al., 2025).</li>
+  </ul>
+
+  <h3>Policymakers and funders</h3>
+  <ul>
+    <li>Treat this as a second-level divide (Hargittai, 2002). Fund public AI-skills programmes, for example through libraries and adult education, alongside access.</li>
+    <li>Measure skill and outcomes across income, age, gender and language groups, not only adoption. This is the largest evidence gap.</li>
+    <li>Consider plain-language usability and dialect robustness as procurement and audit criteria for public-sector systems.</li>
+  </ul>
+
+  <h3>Employers and institutions</h3>
+  <ul>
+    <li>Provide training and clear usage policies. Both were prominent barriers in the Danish survey (Humlum &amp; Vestergaard, 2025).</li>
+    <li>Where feasible, give novices pre-configured, task-specific tools in place of a blank chat box, in line with the pattern in Brynjolfsson et al. (2025).</li>
+  </ul>
+
+  <h3>Individuals</h3>
+  <ul>
+    <li>Treat a prompt as a first draft: say what you want, for whom, and what good looks like; then revise.</li>
+    <li>Do not generalise from one good or bad answer (Zamfirescu-Pereira et al., 2023), and check anything important.</li>
+    <li>These habits help, but fair access should not depend on them.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>4. Limitations</h2>
+  <p>This is a perspective, not a systematic review. I chose sources non-systematically and may have missed contrary evidence. Several sources are preprints or working papers. Models change quickly, so findings about systems from 2022 to 2024 may not transfer. Several user studies are small or use crowdsourced samples. The productivity studies were not designed to test prompting skill, and my reading of them is interpretation. Most importantly, I found no direct measurement of a prompting divide, so the layered account of a possible divide is reasoned, not demonstrated. My background in software engineering may bias me toward system-side fixes. For several sources I read abstracts and excerpts, not full texts (see Verification Notes).</p>
+</section>
+
+<section>
+  <h2>5. Conclusion</h2>
+  <p>Prompting is better seen as the visible edge of an older problem than as a new spoken language: forming an intention, communicating it, and judging the result. Systems should take on phrasing, help people find their intent, and expose their own limits. People should keep the judgement. A divide is plausible, but my reading is that it will form around access, training and verification more than around phrasing.</p>
+  <p>The call to action sits at the system level. Developers should adopt ask-first designs and publish how their products cope with different phrasings and dialects. Schools and employers should teach verification and provide training. Public bodies should fund skills programmes and measure who actually benefits. The question is not only whether people can learn to talk to AI. It is whether we build systems that stop requiring them to.</p>
+</section>
+
+<section class="endmatter refs" aria-labelledby="refs">
+  <h2 id="refs">References</h2>
+  <p>Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., &amp; Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. <em>Proceedings of the National Academy of Sciences, 122</em>(26), Article e2422633122. <a href="https://doi.org/10.1073/pnas.2422633122">https://doi.org/10.1073/pnas.2422633122</a></p>
+  <p>Brynjolfsson, E., Li, D., &amp; Raymond, L. R. (2025). Generative AI at work. <em>The Quarterly Journal of Economics, 140</em>(2), 889&ndash;942. <a href="https://doi.org/10.1093/qje/qjae044">https://doi.org/10.1093/qje/qjae044</a></p>
+  <p>Dell&rsquo;Acqua, F., McFowland, E., III, Mollick, E. R., Lifshitz-Assaf, H., Kellogg, K., Rajendran, S., Krayer, L., Candelon, F., &amp; Lakhani, K. R. (2023). <em>Navigating the jagged technological frontier: Field experimental evidence of the effects of AI on knowledge worker productivity and quality</em> (Harvard Business School Working Paper No. 24-013). <a href="https://doi.org/10.2139/ssrn.4573321">https://doi.org/10.2139/ssrn.4573321</a></p>
+  <p>Hargittai, E. (2002). Second-level digital divide: Differences in people&rsquo;s online skills. <em>First Monday, 7</em>(4). <a href="https://doi.org/10.5210/fm.v7i4.942">https://doi.org/10.5210/fm.v7i4.942</a></p>
+  <p>Hofmann, V., Kalluri, P. R., Jurafsky, D., &amp; King, S. (2024). AI generates covertly racist decisions about people based on their dialect. <em>Nature, 633</em>(8028), 147&ndash;154. <a href="https://doi.org/10.1038/s41586-024-07856-5">https://doi.org/10.1038/s41586-024-07856-5</a></p>
+  <p>Humlum, A., &amp; Vestergaard, E. (2025). The unequal adoption of ChatGPT exacerbates existing inequalities among workers. <em>Proceedings of the National Academy of Sciences, 122</em>(1), Article e2414972121. <a href="https://doi.org/10.1073/pnas.2414972121">https://doi.org/10.1073/pnas.2414972121</a></p>
+  <p>Li, B. Z., Tamkin, A., Goodman, N., &amp; Andreas, J. (2023). <em>Eliciting human preferences with language models</em>. arXiv. <a href="https://doi.org/10.48550/arXiv.2310.11589">https://doi.org/10.48550/arXiv.2310.11589</a></p>
+  <p>Meincke, L., Mollick, E., Mollick, L., &amp; Shapiro, D. (2025). <em>Prompting science report 1: Prompt engineering is complicated and contingent</em>. arXiv. <a href="https://doi.org/10.48550/arXiv.2503.04818">https://doi.org/10.48550/arXiv.2503.04818</a></p>
+  <p>Nielsen, J. (2023). <em>AI: First new UI paradigm in 60 years</em>. Nielsen Norman Group. <a href="https://www.nngroup.com/articles/ai-paradigm/">https://www.nngroup.com/articles/ai-paradigm/</a></p>
+  <p>Oppenlaender, J., Linder, R., &amp; Silvennoinen, J. (2025). Prompting AI art: An investigation into the creative skill of prompt engineering. <em>International Journal of Human&ndash;Computer Interaction, 41</em>(16), 10207&ndash;10229. <a href="https://doi.org/10.1080/10447318.2024.2431761">https://doi.org/10.1080/10447318.2024.2431761</a></p>
+  <p>Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C. L., Mishkin, P., Zhang, C., Agarwal, S., Slama, K., Ray, A., Schulman, J., Hilton, J., Kelton, F., Miller, L., Simens, M., Askell, A., Welinder, P., Christiano, P., Leike, J., &amp; Lowe, R. (2022). <em>Training language models to follow instructions with human feedback</em>. arXiv. <a href="https://doi.org/10.48550/arXiv.2203.02155">https://doi.org/10.48550/arXiv.2203.02155</a></p>
+  <p>Sclar, M., Choi, Y., Tsvetkov, Y., &amp; Suhr, A. (2024). Quantifying language models&rsquo; sensitivity to spurious features in prompt design or: How I learned to start worrying about prompt formatting. <em>International Conference on Learning Representations (ICLR 2024)</em>. <a href="https://arxiv.org/abs/2310.11324">https://arxiv.org/abs/2310.11324</a></p>
+  <p>Subramonyam, H., Pea, R., Pondoc, C. L., Agrawala, M., &amp; Seifert, C. (2024). Bridging the gulf of envisioning: Cognitive challenges in prompt based interactions with LLMs. In <em>Proceedings of the CHI Conference on Human Factors in Computing Systems</em>. ACM. <a href="https://doi.org/10.1145/3613904.3642754">https://doi.org/10.1145/3613904.3642754</a></p>
+  <p>Zamfirescu-Pereira, J. D., Wong, R. Y., Hartmann, B., &amp; Yang, Q. (2023). Why Johnny can&rsquo;t prompt: How non-AI experts try (and fail) to design LLM prompts. In <em>Proceedings of the 2023 CHI Conference on Human Factors in Computing Systems</em> (Article 437). ACM. <a href="https://doi.org/10.1145/3544548.3581388">https://doi.org/10.1145/3544548.3581388</a></p>
+</section>
+
+<section class="endmatter notes" aria-labelledby="vn">
+  <h2 id="vn">Verification Notes (claims and references not fully verified)</h2>
+  <ul>
+    <li>For most sources I read abstracts, publisher pages and search excerpts, not full texts. This applies especially to Subramonyam et al. (2024), Zamfirescu-Pereira et al. (2023), Hofmann et al. (2024), Ouyang et al. (2022) and Li et al. (2023). My descriptions are limited to what those summaries state.</li>
+    <li>Brynjolfsson et al. (2025): the figures (5,172 agents; 15% average; about 30% for less experienced workers) are from the journal abstract and page. My statement that agents were not composing prompts from scratch is my own reading and is <strong>unverified</strong>.</li>
+    <li>Nielsen (2023): the year is taken from Nielsen&rsquo;s own later reference to 2023. The web page has since been updated, and I did not confirm the original publication date. His &ldquo;half the population&rdquo; remark is an opinion and is presented as one.</li>
+    <li>Dell&rsquo;Acqua et al. (2023) is a working paper, not peer-reviewed. The SSRN DOI follows SSRN&rsquo;s standard pattern from paper ID 4573321 and I did not open it directly. Li et al. (2023) and Meincke et al. (2025) are arXiv preprints; I could not confirm peer-reviewed versions.</li>
+    <li>Bastani et al. (2025): a secondary source mentions a published correction notice. I did not review it, so the exact figures should be checked against the current article.</li>
+    <li>Humlum and Vestergaard (2025): the PNAS page could not be fetched directly. Figures (41%, 16 points, 42%, 36%) come from search-result excerpts of the PNAS page. Earlier working-paper versions report different numbers.</li>
+    <li>The &ldquo;about one hundredth the parameters&rdquo; comparison in Ouyang et al. (2022) is taken from the abstract (1.3B versus 175B parameters).</li>
+    <li>My opening observation about two people using a chatbot is an unsystematic personal impression and is not evidence.</li>
+    <li>The claim that easy tools can still yield unequal skill extrapolates from a 2002 study of web search to LLMs. It is an analogy, not a finding.</li>
+    <li>Figures 1&ndash;3 are my own conceptual diagrams. Figure 1 simplifies a published framework; the positions in Figure 2 and the ratings in Figure 3 are my judgement.</li>
+  </ul>
+</section>
+
+</body>
+</html>

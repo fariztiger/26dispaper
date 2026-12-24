@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>When “It’s Okay” Isn’t Okay: Pragmatic Competence in Language Models (Perspective Paper)</title>
+<meta name="author" content="Faiz bin Suhaimi" />
+<meta name="description" content="A perspective paper arguing that fluent language is not the same as pragmatic understanding: sarcasm, politeness, implicature and cultural context in large language models." />
+<style>
+  @page { size: letter; margin: 1in; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 11.5pt;
+    line-height: 1.5;
+    color: #000;
+    background: #fff;
+    margin: 0;
+  }
+  main { max-width: 6.5in; margin: 0 auto; padding: 0.6in 0.25in 1in; }
+  header.title-block { text-align: center; margin-bottom: 1.2em; padding-bottom: 0.8em; border-bottom: 1.5pt solid #000; }
+  .label {
+    display: inline-block; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; letter-spacing: 0.06em;
+    text-transform: uppercase; border: 1pt solid #000; padding: 0.2em 0.7em; margin-bottom: 1em;
+  }
+  h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 0.25em; font-weight: bold; }
+  .subtitle { font-size: 13pt; font-style: italic; margin: 0 0 1em; }
+  .author { margin: 0; font-size: 12pt; font-weight: bold; }
+  .affil, .interests, .orcid { margin: 0.1em 0; font-size: 10.5pt; }
+  a { color: #000; text-decoration: underline; text-decoration-thickness: 0.5pt; word-break: break-word; }
+  h2 { font-size: 14pt; margin: 1.5em 0 0.4em; line-height: 1.25; break-after: avoid; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 1.3em 0 0.3em; line-height: 1.3; break-after: avoid; page-break-after: avoid; }
+  h4 { font-size: 11.5pt; margin: 1em 0 0.2em; font-style: italic; break-after: avoid; page-break-after: avoid; }
+  p { margin: 0 0 0.75em; text-align: left; orphans: 3; widows: 3; }
+  .abstract { border-top: 0.75pt solid #000; border-bottom: 0.75pt solid #000; padding: 0.6em 0 0.2em; margin: 1.2em 0; }
+  .abstract h2 { margin-top: 0; font-size: 12pt; text-transform: uppercase; letter-spacing: 0.05em; }
+  .abstract p { font-size: 10.5pt; line-height: 1.45; }
+  .keywords { font-size: 10.5pt; }
+  ul, ol { margin: 0 0 0.8em; padding-left: 1.4em; }
+  li { margin-bottom: 0.35em; }
+  figure { margin: 1.2em 0 1.4em; padding: 0; break-inside: avoid; page-break-inside: avoid; }
+  figure svg { width: 100%; height: auto; display: block; border: 0.75pt solid #000; background: #fff; }
+  figcaption { font-size: 10pt; line-height: 1.4; margin-top: 0.5em; }
+  figcaption b { font-weight: bold; }
+  .note { font-size: 10pt; font-style: italic; }
+  .refs { font-size: 10.5pt; line-height: 1.4; }
+  .refs p { padding-left: 0.5in; text-indent: -0.5in; margin-bottom: 0.6em; }
+  .verify { font-size: 10pt; line-height: 1.4; border-top: 0.75pt solid #000; margin-top: 2em; padding-top: 0.5em; }
+  .verify h2 { font-size: 11.5pt; }
+  .verify li { margin-bottom: 0.3em; }
+  svg text { font-family: Arial, Helvetica, sans-serif; fill: #000; }
+  @media print {
+    body { font-size: 11.5pt; }
+    main { max-width: none; padding: 0; }
+    a { text-decoration: none; }
+    .refs a { text-decoration: none; }
+  }
+  @media (max-width: 600px) {
+    main { padding: 0.4in 0.9rem; }
+    h1 { font-size: 18pt; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header class="title-block">
+  <div class="label">Perspective paper · Not an empirical study</div>
+  <h1>When “It’s Okay” Isn’t Okay: Pragmatic Competence in Language Models</h1>
+  <p class="subtitle">Do AI systems understand words, or what people mean by them?</p>
+  <p class="author">Faiz bin Suhaimi</p>
+  <p class="affil">Independent researcher (no institutional affiliation)</p>
+  <p class="orcid">ORCID: <a href="https://orcid.org/0009-0007-9023-5370">https://orcid.org/0009-0007-9023-5370</a></p>
+  <p class="interests">Research interests: human–computer interaction, AI-assisted software engineering, medicine, psychology, emerging technology</p>
+</header>
+
+<section class="abstract" aria-labelledby="abs">
+  <h2 id="abs">Abstract</h2>
+  <p>Large language models (LLMs) now write fluent, grammatical text in many languages. Fluency invites a tempting inference: a system that handles words well must also grasp what people mean by them. This perspective paper argues that the inference is unsafe. Pragmatics, the study of how context, relationships and intentions shape meaning, depends on information that is often missing from text, such as tone, shared history and local social norms. Drawing mainly on Hu et al. (2023), Ruis et al. (2023) and Mahowald et al. (2024), I make three points. First, success on short written test items is real, but it can overstate competence in live conversation. Second, expressions such as the Malay “takpe,” which can mean “it’s okay” or “I’m upset,” show that meaning is often settled by cues outside the sentence. Third, cultural defaults enter AI systems partly through who designs the tests, and they are hard to see from inside the evaluation loop. The evidence is mixed, mostly in English, and thin for Malay, so I use hedged claims and label interpretation as such. I close with recommendations for developers, evaluators, educators, policymakers and everyday users, aimed at system-level change: community-built tests, honest uncertainty, and human review where misreadings are costly.</p>
+  <p class="keywords"><b>Keywords:</b> pragmatics; large language models; implicature; politeness; cultural context; Malay; evaluation</p>
+</section>
+
+<section>
+  <h2>1. Introduction</h2>
+  <p>Picture a Malay-speaking office. A manager asks a junior colleague to stay late and finish a task that someone else had promised to complete. The colleague replies, “Takpe.” It is short for <i>tak apa</i>, roughly “no problem.” Depending on the tone, the pause before it, and what happened earlier that week, it can mean “Happy to help” or “I am upset, and I will not argue.” A coworker hears the difference at once. A text-only system sees the same five letters. I keep returning to this small word because it holds the whole problem in miniature.</p>
+  <p>Some terms first. <b>Pragmatics</b> is the study of how meaning depends on context: who is speaking, to whom, and why. An <b>implicature</b> is meaning a speaker conveys without stating it (Grice, 1975). If you ask, “Did you leave fingerprints?” and hear, “I wore gloves,” you understand “No.” <b>Politeness theory</b> describes how speakers protect “face,” a person’s public self-image, by softening requests, refusals and complaints (Brown &amp; Levinson, 1987). A <b>large language model (LLM)</b> is a program trained on enormous amounts of text to predict likely next words. Chatbots are built on LLMs.</p>
+  <p>My viewpoint is modest but firm. Skill with the <i>form</i> of language, meaning grammar, vocabulary and fluent phrasing, is not the same as understanding what a speaker means in a particular moment. Mahowald et al. (2024) call the first <b>formal linguistic competence</b> and the second <b>functional linguistic competence</b>. They report that current models are near human level on the first but patchy on the second. I use “syntactic competence” loosely for the first. I also resist two easy slogans: that models “only predict words” and so cannot do pragmatics, and that high test scores prove they understand. Both skip over what the evidence shows.</p>
+  <p>Alternative views deserve a hearing. Hu et al. (2023) suggest that pragmatic behaviour can emerge without any explicit model of a speaker’s mind. Bender and Koller (2020) argue the opposite: meaning cannot be learned from form alone. I sit between them. The first claim is partly supported by test data. The second is a strong conceptual argument that data alone cannot settle.</p>
+</section>
+
+<section>
+  <h2>2. Analysis</h2>
+
+  <h3>2.1 Test success is real, and still a poor guide to conversation</h3>
+  <p>Two studies anchor this section. Hu et al. (2023) compared models and people on seven pragmatic phenomena, including irony, humour, metaphor and indirect speech, using short English stories followed by multiple-choice questions. The largest models scored well. When they erred, they tended to choose the literal reading, as people do. They were weakest where understanding depends on noticing a broken social expectation: humour, irony and conversational norms. Ruis et al. (2023) tested a narrower skill, resolving yes-or-no implicatures like the fingerprint example. Models in three of four training categories scored close to chance, while people scored about 86%. Models tuned on many varied, example-by-example instructions did much better. This suggests pragmatic skill is not an automatic by-product of scale and may depend on training choices. These are comparisons across model families, so they do not isolate a cause.</p>
+  <p>A third study complicates the story further. Strachan et al. (2024) gave GPT-4 and people a battery of social-reasoning tests. GPT-4 matched or beat people on irony and indirect requests but struggled with faux pas, moments when someone says something hurtful without realising. Follow-up tests led the authors to argue that the poor result reflected a reluctance to commit to a conclusion, not a failure of inference. Scores, then, blend competence with response style.</p>
+  <p>So the first common explanation, “LLMs just predict words, so pragmatics is out of reach,” is too simple. The second, “a high score means understanding,” is also too simple. Test items are short, written, in English, and come with one correct label. Real conversation supplies far more (Figure 1).</p>
+
+  <figure>
+    <svg viewBox="0 0 680 350" role="img" aria-labelledby="f1t f1d">
+      <title id="f1t">Cues available in a benchmark item versus a real conversation</title>
+      <desc id="f1d">A grid with six kinds of cue listed down the left: the words, short written background, tone and silence, shared history, status and relationship, and unwritten local norms. Two columns show whether each cue is fully supplied, partly supplied, or absent in a typical benchmark item and in a real conversation. The benchmark column has more empty and half circles, especially for tone and local norms.</desc>
+      <text x="20" y="36" font-size="13" font-weight="bold">Kind of cue</text>
+      <text x="420" y="28" font-size="13" font-weight="bold" text-anchor="middle">Typical benchmark</text>
+      <text x="420" y="45" font-size="13" font-weight="bold" text-anchor="middle">item (written)</text>
+      <text x="580" y="28" font-size="13" font-weight="bold" text-anchor="middle">Real</text>
+      <text x="580" y="45" font-size="13" font-weight="bold" text-anchor="middle">conversation</text>
+      <line x1="10" y1="56" x2="670" y2="56" stroke="#000" stroke-width="1.5"/>
+      <!-- rows -->
+      <g font-size="13">
+        <text x="20" y="86">The words themselves</text>
+        <text x="20" y="126">Short written background</text>
+        <text x="20" y="166">Tone, pace and silence</text>
+        <text x="20" y="206">Shared history between speakers</text>
+        <text x="20" y="246">Status and relationship</text>
+        <text x="20" y="286">Unwritten local norms</text>
+      </g>
+      <g stroke="#000" stroke-width="0.75">
+        <line x1="10" y1="100" x2="670" y2="100"/><line x1="10" y1="140" x2="670" y2="140"/>
+        <line x1="10" y1="180" x2="670" y2="180"/><line x1="10" y1="220" x2="670" y2="220"/>
+        <line x1="10" y1="260" x2="670" y2="260"/><line x1="10" y1="300" x2="670" y2="300"/>
+      </g>
+      <!-- symbols: full = filled; partial = half; none = empty. Column x: 420, 580 -->
+      <g stroke="#000" stroke-width="1.5">
+        <!-- row1 -->
+        <circle cx="420" cy="80" r="9" fill="#000"/><circle cx="580" cy="80" r="9" fill="#000"/>
+        <!-- row2 -->
+        <circle cx="420" cy="120" r="9" fill="#000"/>
+        <circle cx="580" cy="120" r="9" fill="#fff"/><path d="M580 111 A9 9 0 0 1 580 129 Z" fill="#000"/>
+        <!-- row3 -->
+        <circle cx="420" cy="160" r="9" fill="#fff"/><circle cx="580" cy="160" r="9" fill="#000"/>
+        <!-- row4 -->
+        <circle cx="420" cy="200" r="9" fill="#fff"/><path d="M420 191 A9 9 0 0 1 420 209 Z" fill="#000"/>
+        <circle cx="580" cy="200" r="9" fill="#000"/>
+        <!-- row5 -->
+        <circle cx="420" cy="240" r="9" fill="#fff"/><path d="M420 231 A9 9 0 0 1 420 249 Z" fill="#000"/>
+        <circle cx="580" cy="240" r="9" fill="#000"/>
+        <!-- row6 -->
+        <circle cx="420" cy="280" r="9" fill="#fff"/><path d="M420 271 A9 9 0 0 1 420 289 Z" fill="#000"/>
+        <circle cx="580" cy="280" r="9" fill="#000"/>
+      </g>
+      <!-- legend -->
+      <g font-size="12">
+        <circle cx="30" cy="326" r="7" fill="#000" stroke="#000" stroke-width="1.5"/>
+        <text x="44" y="330">Supplied clearly</text>
+        <circle cx="180" cy="326" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M180 319 A7 7 0 0 1 180 333 Z" fill="#000"/>
+        <text x="194" y="330">Partly, stated briefly or only implied in the labels</text>
+        <circle cx="500" cy="326" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <text x="514" y="330">Absent</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 1.</b> Which cues a typical written benchmark item supplies, compared with a real conversation. This is the author’s illustrative model; the ratings are interpretive judgements, not measurements.</figcaption>
+  </figure>
+
+  <p>I do not claim models cannot behave like competent listeners. Often they can, on the tasks we set them. My claim is that those tasks remove most of what makes pragmatics hard. Whether passing them counts as “understanding” is partly a philosophical dispute. A more useful question, I think, is this: under which conditions does a system behave like a competent listener, and who bears the risk when it does not?</p>
+
+  <h3>2.2 “Takpe”: when the meaning lives outside the sentence</h3>
+  <p>Return to the office. Grice (1975) proposed that listeners work out implied meaning by assuming the speaker is being cooperative and asking why they said <i>this</i>, in <i>this</i> way, now. Brown and Levinson (1987) add that speakers often avoid blunt complaints or refusals because these threaten face. A cheerful “takpe” and a clipped, quiet “takpe” share every letter but do different social work. The second lets the speaker withhold a complaint without a confrontation. Figure 2 sketches the cues a listener weighs. They are my hypotheses, drawn from the pragmatic theory above and from everyday experience of the language, not findings from a corpus.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 420" role="img" aria-labelledby="f2t f2d">
+      <title id="f2t">How a listener might decide what “takpe” means</title>
+      <desc id="f2d">Flow diagram. The word “takpe” at the top. Four cues outside the sentence feed into a decision: tone and timing, recent events, relationship and status, and what follows. The decision asks whether the cues fit a relaxed reply. If yes, reading A: it is okay. If no, reading B: I am upset but withholding the complaint.</desc>
+      <defs>
+        <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#000"/></marker>
+      </defs>
+      <rect x="180" y="12" width="320" height="56" rx="6" fill="#fff" stroke="#000" stroke-width="2"/>
+      <text x="340" y="36" font-size="16" font-weight="bold" text-anchor="middle">“Takpe.”</text>
+      <text x="340" y="56" font-size="12" text-anchor="middle">short for tak apa, roughly “no problem”</text>
+      <line x1="340" y1="68" x2="340" y2="96" stroke="#000" stroke-width="1.5" marker-end="url(#m2)"/>
+      <text x="340" y="112" font-size="12" font-style="italic" text-anchor="middle">Cues outside the sentence that settle the reading</text>
+      <g stroke="#000" stroke-width="1.5" fill="#fff">
+        <rect x="14" y="124" width="150" height="64" rx="5"/><rect x="180" y="124" width="150" height="64" rx="5"/>
+        <rect x="350" y="124" width="150" height="64" rx="5"/><rect x="516" y="124" width="150" height="64" rx="5"/>
+      </g>
+      <g font-size="12" text-anchor="middle">
+        <text x="89" y="148" font-weight="bold">Tone and timing</text><text x="89" y="166">flat, clipped or warm?</text><text x="89" y="180">a pause first?</text>
+        <text x="255" y="148" font-weight="bold">Recent events</text><text x="255" y="166">a broken promise?</text><text x="255" y="180">a favour offered?</text>
+        <text x="425" y="148" font-weight="bold">Relationship</text><text x="425" y="166">peer, boss, elder,</text><text x="425" y="180">stranger?</text>
+        <text x="591" y="148" font-weight="bold">What follows</text><text x="591" y="166">reasons, “lah,”</text><text x="591" y="180">or silence?</text>
+      </g>
+      <g stroke="#000" stroke-width="1.5" fill="none">
+        <line x1="89" y1="188" x2="89" y2="204"/><line x1="255" y1="188" x2="255" y2="204"/>
+        <line x1="425" y1="188" x2="425" y2="204"/><line x1="591" y1="188" x2="591" y2="204"/>
+        <line x1="89" y1="204" x2="591" y2="204"/>
+        <line x1="340" y1="204" x2="340" y2="222" marker-end="url(#m2)"/>
+      </g>
+      <polygon points="340,224 490,268 340,312 190,268" fill="#fff" stroke="#000" stroke-width="2"/>
+      <text x="340" y="264" font-size="13" font-weight="bold" text-anchor="middle">Do the cues fit</text>
+      <text x="340" y="281" font-size="13" font-weight="bold" text-anchor="middle">a relaxed reply?</text>
+      <path d="M190 268 H125 V338" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#m2)"/>
+      <path d="M490 268 H555 V338" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#m2)"/>
+      <text x="160" y="260" font-size="13" font-weight="bold" text-anchor="middle">yes</text>
+      <text x="520" y="260" font-size="13" font-weight="bold" text-anchor="middle">no</text>
+      <rect x="14" y="340" width="260" height="58" rx="6" fill="#fff" stroke="#000" stroke-width="2"/>
+      <text x="144" y="364" font-size="13" font-weight="bold" text-anchor="middle">Reading A: “It’s okay.”</text>
+      <text x="144" y="383" font-size="12" text-anchor="middle">reassurance, no hidden cost</text>
+      <rect x="406" y="340" width="260" height="58" rx="6" fill="#fff" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="536" y="364" font-size="13" font-weight="bold" text-anchor="middle">Reading B: “I’m upset.”</text>
+      <text x="536" y="383" font-size="12" text-anchor="middle">complaint withheld to save face</text>
+      <text x="340" y="414" font-size="11" font-style="italic" text-anchor="middle">In practice, readings are graded and can stay ambiguous even for people.</text>
+    </svg>
+    <figcaption><b>Figure 2.</b> An illustrative model of how a listener might resolve “takpe.” The cues are hypotheses drawn from pragmatic theory and the author’s everyday knowledge of the language, not measured results.</figcaption>
+  </figure>
+
+  <p>What does research say about Malay? Evidence is thin. A small pilot study (16 participants) found that Malay speakers refused requests mostly indirectly, with about 69% of their strategies indirect (Jalis et al., 2019). But German speakers in the same study scored higher, at about 75%. The lesson is to be wary of cultural stereotypes. Indirectness is not a Malay “trait” a model can look up. It is a tool that speakers use in particular situations. For models, a recent preprint (not yet peer-reviewed) tested ten LLMs on discourse particles in colloquial Malay, small words like <i>kan</i> and <i>ke</i> that carry attitude. It reported substantial difficulty linking particles to their pragmatic functions, and found that supplying a structured set of attributes helped (Yusoff et al., 2026). Broader regional suites are growing. SEA-HELM includes pragmatic diagnostics, but at the version I read its supported languages did not include Malay (Susanto et al., 2025).</p>
+  <p>Why might text alone fall short? Bender and Koller (2020) define meaning as the link between a linguistic form and what the speaker intends to communicate. A model trained only on text sees forms and some traces of intent, such as the reply that follows. That explains why models sometimes succeed. Tone and timing, however, rarely survive into text. My suspicion, which I have not tested, is that colloquial Malay is doubly exposed. It is thinly documented online, and typed chat strips the very cues that Figure 2 relies on.</p>
+
+  <h3>2.3 Whose “normal”? Cultural defaults enter through the test, not only the data</h3>
+  <p>Culture is not a setting that can be switched on. Tao et al. (2024) compared five GPT models’ answers on a large values survey with data from 107 countries and territories. All models resembled English-speaking and Protestant European countries. Asking the model to answer “as a person from” a given country, called cultural prompting, improved alignment for most countries (71–81% for the newer models). For a minority (roughly 19–29%) it failed or made things worse. Havaldar et al. (2023) found a similar pattern for emotion: generative models reflected Western norms even when prompted in other languages. Both studies are correlational snapshots of particular models. They do not establish <i>why</i> the skew arises.</p>
+  <p>Two common fixes need scrutiny. “Add more languages” is not enough if the underlying norms stay Anglocentric (Havaldar et al., 2023). “Prompt for the culture” is not enough either. Tao et al. measured survey values, not conversational inference, so extending their result to pragmatics is my interpretation. Sarcasm research points the same way. A survey of the field names “context beyond the target text” as one of its three milestones (Joshi et al., 2017). Context is the hard part, and context is cultural.</p>
+  <p>The deeper issue is the evaluation loop (Figure 3). Behavioural science has long warned that findings from a narrow slice of humanity are mistaken for universals (Henrich et al., 2010). The same risk applies to AI tests. If the people who write items and labels share a background, their sense of “normal” becomes the answer key. The Hu et al. (2023) materials, for example, are English. Models are then tuned toward that key. Users elsewhere meet the mismatch as an awkward reply, not as a score, so it rarely feeds back into the test. This is a model of mechanism that I propose, not one the cited studies have tested.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 350" role="img" aria-labelledby="f3t f3d">
+      <title id="f3t">How cultural defaults enter and hide in the evaluation loop</title>
+      <desc id="f3d">A loop of six boxes. Top row, left to right: who writes the test, what counts as correct, what gets optimised. Bottom row, right to left: the model’s default sense of normal, where it is used, and what goes wrong. A dashed arrow from the last box back to the first is labelled weak feedback.</desc>
+      <defs>
+        <marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#000"/></marker>
+      </defs>
+      <g fill="#fff" stroke="#000" stroke-width="2">
+        <rect x="14" y="28" width="196" height="88" rx="6"/><rect x="242" y="28" width="196" height="88" rx="6"/><rect x="470" y="28" width="196" height="88" rx="6"/>
+        <rect x="14" y="224" width="196" height="88" rx="6" stroke-dasharray="6 4"/><rect x="242" y="224" width="196" height="88" rx="6"/><rect x="470" y="224" width="196" height="88" rx="6"/>
+      </g>
+      <g font-size="12" text-anchor="middle">
+        <text x="112" y="52" font-weight="bold">1. Who writes the test</text>
+        <text x="112" y="72">Authors and annotators,</text><text x="112" y="88">often from similar</text><text x="112" y="104">backgrounds</text>
+        <text x="340" y="52" font-weight="bold">2. What counts as correct</text>
+        <text x="340" y="72">One label per item, fixed</text><text x="340" y="88">in advance by a few</text><text x="340" y="104">people</text>
+        <text x="568" y="52" font-weight="bold">3. What gets optimised</text>
+        <text x="568" y="72">Training and tuning aim</text><text x="568" y="88">at those scores</text>
+        <text x="568" y="248" font-weight="bold">4. The model’s default</text>
+        <text x="568" y="268">A sense of “normal” that</text><text x="568" y="284">leans toward majority</text><text x="568" y="300">norms in the data</text>
+        <text x="340" y="248" font-weight="bold">5. Where it is used</text>
+        <text x="340" y="268">Users whose norms may</text><text x="340" y="284">differ from the default</text>
+        <text x="112" y="248" font-weight="bold">6. What goes wrong</text>
+        <text x="112" y="268">Misreadings are local,</text><text x="112" y="284">unlogged and unscored</text>
+      </g>
+      <g stroke="#000" stroke-width="1.5" fill="none">
+        <line x1="212" y1="72" x2="240" y2="72" marker-end="url(#m3)"/>
+        <line x1="440" y1="72" x2="468" y2="72" marker-end="url(#m3)"/>
+        <line x1="568" y1="118" x2="568" y2="222" marker-end="url(#m3)"/>
+        <line x1="468" y1="268" x2="440" y2="268" marker-end="url(#m3)"/>
+        <line x1="240" y1="268" x2="212" y2="268" marker-end="url(#m3)"/>
+        <line x1="112" y1="222" x2="112" y2="118" stroke-dasharray="6 4" marker-end="url(#m3)"/>
+      </g>
+      <text x="122" y="162" font-size="12" font-style="italic">Weak feedback:</text>
+      <text x="122" y="178" font-size="12" font-style="italic">complaints rarely</text>
+      <text x="122" y="194" font-size="12" font-style="italic">become test items</text>
+      <text x="340" y="337" font-size="11" font-style="italic" text-anchor="middle">Dashed lines mark the link that is weakest in practice.</text>
+    </svg>
+    <figcaption><b>Figure 3.</b> A conceptual model of how cultural defaults enter an AI system through test design and stay hidden because feedback from affected users is weak. This is the author’s interpretation, not an empirically tested mechanism.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>3. Strategic Recommendations</h2>
+  <p>These recommendations are my interpretation of the evidence above. They have not been tested. I address system-level actors first, because individuals cannot fix a mismatch built into tools and tests.</p>
+  <h4>Developers and designers</h4>
+  <ul>
+    <li>When an utterance is ambiguous or face-sensitive, have the system name the ambiguity or ask a clarifying question (“This could be reassurance or frustration; which fits?”) instead of giving one confident reading.</li>
+    <li>Report pragmatic performance per language and register, not as one global average, and publish known failure cases.</li>
+    <li>Do not deploy sarcasm, emotion or intent detection in consequential settings, such as hiring or mental-health triage, without validation in the local language and community.</li>
+  </ul>
+  <h4>Researchers and evaluators</h4>
+  <ul>
+    <li>Build test sets with native-speaker communities. SEA-HELM’s participatory approach to cultural data is one model (Susanto et al., 2025).</li>
+    <li>Use minimal pairs: the same words in different situations (“takpe” after a favour versus after a broken promise). Keep multiple acceptable answers and record annotator disagreement as data.</li>
+    <li>Separate formal from functional competence in reporting (Mahowald et al., 2024), so strong grammar cannot mask weak interpretation.</li>
+  </ul>
+  <h4>Educators</h4>
+  <ul>
+    <li>Teach AI literacy that treats fluency as a weak signal of understanding. Exercises can ask students to compare a chatbot’s reading of an ambiguous message with a human’s.</li>
+    <li>Teach pragmatics explicitly in language courses, including local varieties and politeness norms, so learners can judge machine output.</li>
+  </ul>
+  <h4>Policymakers and funders</h4>
+  <ul>
+    <li>Fund open, community-governed datasets for under-resourced languages and colloquial varieties, including Malay.</li>
+    <li>Require procurement and disclosure rules to state which languages and cultural contexts a system was evaluated in, and require human review where misreading harms people.</li>
+  </ul>
+  <h4>Individuals</h4>
+  <ul>
+    <li>Use AI to draft and summarise. Do not rely on it to read someone’s feelings. For emotionally loaded messages, ask the person.</li>
+    <li>Give context when you prompt (relationship, setting, history). It costs little and addresses part of the gap in Figure 1.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>4. Limitations</h2>
+  <p>This is a perspective, not a study. I ran no experiments and did not review the literature systematically, so my selection of sources may be biased toward findings that fit my argument. The strongest evidence is in English, and models change quickly; the results I cite concern specific versions that may already be superseded. Test sets are small and hand-built. For Malay, I rely on small pilot studies and one non-peer-reviewed preprint. The “takpe” example is my illustration, not corpus data, and Figures 1 to 3 are conceptual models rather than measurements. Talking about “culture” risks stereotyping, and I have tried to treat context, not nationality, as the unit that matters. Finally, I work without a laboratory or institutional resources, and the recommendations are untested.</p>
+</section>
+
+<section>
+  <h2>5. Conclusion</h2>
+  <p>Words are not meaning. They are evidence about meaning, and a listener combines them with tone, history, relationship and local norms. Current models handle the first part impressively and the second unevenly. That is why a fluent reply can still mislead. The honest position is neither “they only parrot” nor “they understand.” It is that competence varies by task, language and context, and that our tests rarely show where it breaks.</p>
+  <p>The call to action is therefore at the level of systems. Evaluators should publish community-built, minimal-pair tests for Malay and other under-resourced varieties. Developers should surface uncertainty instead of hiding it. Funders and regulators should make language and cultural coverage a disclosed property of AI products. Until then, “takpe” is a useful reminder: when the stakes are human, a system should not assume that “it’s okay” is okay.</p>
+</section>
+
+<section class="refs" aria-labelledby="refs">
+  <h2 id="refs">References</h2>
+  <p>Bender, E. M., &amp; Koller, A. (2020). Climbing towards NLU: On meaning, form, and understanding in the age of data. In <i>Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics</i> (pp. 5185–5198). Association for Computational Linguistics. <a href="https://doi.org/10.18653/v1/2020.acl-main.463">https://doi.org/10.18653/v1/2020.acl-main.463</a></p>
+  <p>Brown, P., &amp; Levinson, S. C. (1987). <i>Politeness: Some universals in language usage</i>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511813085">https://doi.org/10.1017/CBO9780511813085</a></p>
+  <p>Grice, H. P. (1975). Logic and conversation. In P. Cole &amp; J. L. Morgan (Eds.), <i>Syntax and semantics: Vol. 3. Speech acts</i> (pp. 41–58). Academic Press. <a href="https://doi.org/10.1163/9789004368811_003">https://doi.org/10.1163/9789004368811_003</a></p>
+  <p>Havaldar, S., Rai, S., Singhal, B., Liu, L., Guntuku, S. C., &amp; Ungar, L. (2023). Multilingual language models are not multicultural: A case study in emotion. In <i>Proceedings of the 13th Workshop on Computational Approaches to Subjectivity, Sentiment, &amp; Social Media Analysis</i> (pp. 202–214). Association for Computational Linguistics. <a href="https://aclanthology.org/2023.wassa-1.19/">https://aclanthology.org/2023.wassa-1.19/</a></p>
+  <p>Henrich, J., Heine, S. J., &amp; Norenzayan, A. (2010). The weirdest people in the world? <i>Behavioral and Brain Sciences, 33</i>(2–3), 61–83. <a href="https://doi.org/10.1017/S0140525X0999152X">https://doi.org/10.1017/S0140525X0999152X</a></p>
+  <p>Hu, J., Floyd, S., Jouravlev, O., Fedorenko, E., &amp; Gibson, E. (2023). A fine-grained comparison of pragmatic language understanding in humans and language models. In <i>Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics</i> (Vol. 1, pp. 4194–4213). Association for Computational Linguistics. <a href="https://doi.org/10.18653/v1/2023.acl-long.230">https://doi.org/10.18653/v1/2023.acl-long.230</a></p>
+  <p>Jalis, F. M. M., Jabar, M. A. A., Halim, H. A., &amp; Bukhardt, J. M. (2019). Refusal strategy used by Malay and German native speakers to refuse requests. <i>Asian Social Science, 15</i>(4), 49–59. <a href="https://doi.org/10.5539/ass.v15n4p49">https://doi.org/10.5539/ass.v15n4p49</a></p>
+  <p>Joshi, A., Bhattacharyya, P., &amp; Carman, M. J. (2017). Automatic sarcasm detection: A survey. <i>ACM Computing Surveys, 50</i>(5), Article 73. <a href="https://doi.org/10.1145/3124420">https://doi.org/10.1145/3124420</a></p>
+  <p>Mahowald, K., Ivanova, A. A., Blank, I. A., Kanwisher, N., Tenenbaum, J. B., &amp; Fedorenko, E. (2024). Dissociating language and thought in large language models. <i>Trends in Cognitive Sciences, 28</i>(6), 517–540. <a href="https://doi.org/10.1016/j.tics.2024.01.011">https://doi.org/10.1016/j.tics.2024.01.011</a></p>
+  <p>Ruis, L., Khan, A., Biderman, S., Hooker, S., Rocktäschel, T., &amp; Grefenstette, E. (2023). The Goldilocks of pragmatic understanding: Fine-tuning strategy matters for implicature resolution by LLMs. <i>NeurIPS 2023</i>. <a href="https://doi.org/10.48550/arXiv.2210.14986">https://doi.org/10.48550/arXiv.2210.14986</a></p>
+  <p>Strachan, J. W. A., Albergo, D., Borghini, G., Pansardi, O., Scaliti, E., Gupta, S., Saxena, K., Rufo, A., Panzeri, S., Manzi, G., Graziano, M. S. A., &amp; Becchio, C. (2024). Testing theory of mind in large language models and humans. <i>Nature Human Behaviour, 8</i>(7), 1285–1295. <a href="https://doi.org/10.1038/s41562-024-01882-z">https://doi.org/10.1038/s41562-024-01882-z</a></p>
+  <p>Susanto, Y., Hulagadri, A. V., Montalan, J. R., Ngui, J. G., Yong, X. B., Leong, W., Rengarajan, H., Limkonchotiwat, P., Mai, Y., &amp; Tjhi, W. C. (2025). <i>SEA-HELM: Southeast Asian holistic evaluation of language models</i> [Preprint]. arXiv. <a href="https://doi.org/10.48550/arXiv.2502.14301">https://doi.org/10.48550/arXiv.2502.14301</a></p>
+  <p>Tao, Y., Viberg, O., Baker, R. S., &amp; Kizilcec, R. F. (2024). Cultural bias and cultural alignment of large language models. <i>PNAS Nexus, 3</i>(9), Article pgae346. <a href="https://doi.org/10.1093/pnasnexus/pgae346">https://doi.org/10.1093/pnasnexus/pgae346</a></p>
+  <p>Yusoff, M. A. G. B., Tan, J., Chen, B., Liu, G., &amp; Chen, X. (2026). <i>Can large language models handle discourse particles? A case study of colloquial Malay</i> [Preprint]. arXiv. <a href="https://doi.org/10.48550/arXiv.2605.28782">https://doi.org/10.48550/arXiv.2605.28782</a></p>
+</section>
+
+<section class="verify" aria-labelledby="ver">
+  <h2 id="ver">Verification notes (not part of the paper)</h2>
+  <p>All 14 references were located through web searches of publisher, proceedings or arXiv pages. Items I could not fully verify, or that readers should treat with care:</p>
+  <ul>
+    <li><b>“Takpe” meanings.</b> The two readings come from the topic brief and my own knowledge of Malay. I cite no peer-reviewed source for them. A Malaysian university chapter on Malay refusals appeared to show “tak apalah” used as a face-saving softener, but I could not confirm its bibliographic details, so I omitted it.</li>
+    <li><b>Preprints and non-journal sources.</b> Yusoff et al. (2026) and Susanto et al. (2025) are arXiv preprints. I read the abstract and search excerpts only, not the full text. I cite only claims in the abstracts, plus SEA-HELM’s list of supported languages. The Malay results are not peer-reviewed. Ruis et al. (2023) is cited through its arXiv DOI, with no volume or page numbers in the NeurIPS proceedings.</li>
+    <li><b>Figures taken from excerpts.</b> I read Ruis et al.’s accuracy figures (human 86.2%, near-chance base models), the Tao et al. percentages (71–81% improved; roughly 19–29% not improved or worsened), and Hu et al.’s weakest categories (humour, irony, conversational maxims) in extracted text and abstracts, not in a full read-through. Please check them against the originals before quoting.</li>
+    <li><b>Jalis et al. (2019).</b> This is a 16-participant pilot. The 69% and 75% figures are its reported shares of indirect strategies. Author names follow the Crossref record; the fourth author’s surname is spelled as it appears there and may be a variant spelling.</li>
+    <li><b>Classic theory.</b> My descriptions of Grice (1975) and Brown and Levinson (1987) rely on general knowledge of these well-known works. I confirmed the existence and DOIs, but did not re-read the texts.</li>
+    <li><b>Abstract-level reading.</b> Henrich et al. (2010), Joshi et al. (2017), Havaldar et al. (2023) and Bender and Koller (2020) were checked at abstract or excerpt level. Strachan et al.’s explanation of GPT’s faux-pas failure (“hyperconservative”) follows the authors’ own abstract.</li>
+    <li><b>My own interpretations.</b> Figures 1 to 3, the feedback-loop mechanism, the suspicion about colloquial Malay, and all recommendations are interpretation or speculation, and I flag them as such in the text.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>
